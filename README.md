@@ -2,6 +2,8 @@
 
 Trail visualises browsing sessions as an interactive navigation tree. The repo holds the marketing site, the browser extension (which owns the account UI), and supporting packages.
 
+Live at **[gettrail.net](https://gettrail.net)**. Open source under the [Apache License 2.0](LICENSE).
+
 ## Tech stack
 
 - **Backend:** hosted Supabase — Postgres + Auth + Row-Level Security (no local supabase, no Prisma)
@@ -36,13 +38,13 @@ supabase/           migrations, seed (CI-only), pgTAP tests
 
 ## Quickstart
 
-Prereqs: Node 22+, pnpm 10, Supabase project credentials (ask the lead if you do not yet have them).
+Prereqs: Node 22+, pnpm 10, and a Supabase project (the free tier is enough — create one at [supabase.com](https://supabase.com) and grab its URL + anon/service keys).
 
 ```sh
-git clone <repo> && cd trail
+git clone https://github.com/kxddry/trail.git && cd trail
 cp apps/marketing/.env.example apps/marketing/.env.local
 cp extension/.env.example extension/.env.local
-# Fill in Supabase URL/keys + secrets in each .env.local
+# Fill in your Supabase URL/keys + secrets in each .env.local
 make setup
 make dev
 ```
