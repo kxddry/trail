@@ -61,7 +61,8 @@ SET LOCAL role = authenticated;
 SELECT isnt(
   (public.create_share_link(
     'cccc3333-cccc-cccc-cccc-cccccccccccc'::uuid,
-    '{"root":{"id":"n1","data":{"url":"https://example.com/start","title":"Start"},"children":[]},"currentNodeId":"n1","nodeCount":3}'::jsonb
+    '{"root":{"id":"n1","data":{"url":"https://example.com/start","title":"Start"},"children":[]},"currentNodeId":"n1","nodeCount":3}'::jsonb,
+    '01900000-0000-7000-8000-000000000001'
   ) ->> 'code'),
   NULL,
   'owner can create_share_link and receives a code'
@@ -71,15 +72,17 @@ SELECT isnt(
 WITH ins AS (
   SELECT public.create_share_link(
     'cccc3333-cccc-cccc-cccc-cccccccccccc'::uuid,
-    '{"root":{"id":"n1","data":{"url":"https://example.com/start","title":"Start"},"children":[]},"currentNodeId":"n1","nodeCount":3}'::jsonb
+    '{"root":{"id":"n1","data":{"url":"https://example.com/start","title":"Start"},"children":[]},"currentNodeId":"n1","nodeCount":3}'::jsonb,
+    '01900000-0000-7000-8000-000000000002'
   ) AS result
 )
 INSERT INTO share_codes (code) SELECT (result->>'code') FROM ins;
 
 -- Code shape: 22 URL-safe chars (no `+` or `/`).
 SELECT ok(
-  (SELECT code FROM share_codes ORDER BY ctid DESC LIMIT 1) ~ '^[A-Za-z0-9_-]{22}$',
-  'generated code is 22 URL-safe characters'
+  (SELECT code FROM share_codes ORDER BY ctid DESC LIMIT 1)
+    ~ '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+  'stored share code is the client-supplied UUIDv7'
 );
 
 -- ---- create_share_link as non-owner (guest tries to share owner's trail) ----
@@ -88,7 +91,8 @@ SET LOCAL request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222"}'
 SELECT throws_ok(
   $$ SELECT public.create_share_link(
     'cccc3333-cccc-cccc-cccc-cccccccccccc'::uuid,
-    '{"nodeCount":1}'::jsonb
+    '{"nodeCount":1}'::jsonb,
+    '01900000-0000-7000-8000-000000000003'
   ) $$,
   'P0001',
   'share_create_not_owner',
@@ -102,7 +106,8 @@ SELECT throws_ok(
   format(
     $$ SELECT public.create_share_link(
       'cccc3333-cccc-cccc-cccc-cccccccccccc'::uuid,
-      jsonb_build_object('nodeCount', 1, 'payload', repeat('x', %s))
+      jsonb_build_object('nodeCount', 1, 'payload', repeat('x', %s)),
+      '01900000-0000-7000-8000-000000000004'
     ) $$,
     3 * 1024 * 1024
   ),
@@ -137,7 +142,8 @@ SELECT throws_ok(
         'data', jsonb_build_object('url', 'u', 'title', 't'),
         'children', (SELECT arr FROM children)
       )
-    )
+    ),
+    '01900000-0000-7000-8000-000000000005'
   ) FROM children $$,
   'P0001',
   'share_create_too_many_nodes',
@@ -168,7 +174,8 @@ WITH ins AS (
           )
         )
       )
-    )
+    ),
+    '01900000-0000-7000-8000-000000000006'
   ) AS result
 )
 INSERT INTO share_codes (code) SELECT (result->>'code') FROM ins;

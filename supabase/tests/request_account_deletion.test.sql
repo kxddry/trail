@@ -18,14 +18,14 @@ INSERT INTO public.users (id, email, name, auth_session_version)
   ON CONFLICT DO NOTHING;
 
 INSERT INTO public.devices (id, user_id)
-  VALUES ('del-device', 'cccccccc-cccc-cccc-cccc-cccccccccccc'::uuid)
+  VALUES ('d0d0d0d0-0000-4000-8000-000000000001'::uuid, 'cccccccc-cccc-cccc-cccc-cccccccccccc'::uuid)
   ON CONFLICT DO NOTHING;
 
 INSERT INTO public.trails (id, user_id, device_id, label, label_source, label_updated_at, saved_at, node_count, payload)
   VALUES (
     '99999999-9999-9999-9999-999999999999'::uuid,
     'cccccccc-cccc-cccc-cccc-cccccccccccc'::uuid,
-    'del-device', 'Trail', 'USER', now(), now(), 0, '{}'::jsonb
+    'd0d0d0d0-0000-4000-8000-000000000001'::uuid, 'Trail', 'USER', now(), now(), 0, '{}'::jsonb
   )
   ON CONFLICT DO NOTHING;
 

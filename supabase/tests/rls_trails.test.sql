@@ -19,7 +19,7 @@ INSERT INTO public.users (id, email, name)
 
 INSERT INTO public.devices (id, user_id)
   VALUES
-    ('owner-device', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid)
+    ('a0a0a0a0-0000-4000-8000-000000000001'::uuid, 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid)
   ON CONFLICT DO NOTHING;
 
 INSERT INTO public.trails (
@@ -28,7 +28,7 @@ INSERT INTO public.trails (
 ) VALUES (
   '88888888-8888-8888-8888-888888888888'::uuid,
   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid,
-  'owner-device', 'Owner Trail', 'USER', now(), now(), 0, '{}'::jsonb
+  'a0a0a0a0-0000-4000-8000-000000000001'::uuid, 'Owner Trail', 'USER', now(), now(), 0, '{}'::jsonb
 ) ON CONFLICT DO NOTHING;
 
 -- Impersonate Other, who should not see Owner's trail.
