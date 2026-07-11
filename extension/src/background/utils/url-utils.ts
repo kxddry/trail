@@ -2,7 +2,7 @@ import type { FaviconUrl, Url } from "@shared/types/ids.js";
 import { getFaviconUrl } from "@shared/utils/favicon.js";
 import { compileBlocklist, type UrlPredicate } from "@shared/lib/url-blocklist.js";
 import { isNewTabUrl } from "@shared/lib/root.js";
-import { browser } from "@shared/platform/webext.js";
+import { hasRuntimeGetURL, runtimeGetURL } from "@shared/platform/webext.js";
 export { getFaviconUrl };
 export { isNewTabUrl };
 
@@ -32,8 +32,8 @@ export { isNewTabUrl };
  */
 export function isOwnExtensionUrl(url: string | undefined | null): boolean {
   if (!url) return false;
-  const prefix = browser.runtime?.getURL?.("/");
-  if (!prefix) return false;
+  if (!hasRuntimeGetURL()) return false;
+  const prefix = runtimeGetURL("/");
   return url.startsWith(prefix);
 }
 

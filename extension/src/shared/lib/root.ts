@@ -33,7 +33,9 @@ import type { Url, Title } from "../types/ids.js";
  * `isNewTabUrl`, so the "root is always NTP" invariant holds either way.
  */
 export const NEW_TAB_ROOT_URL = (
-  import.meta.env.FIREFOX ? "about:blank" : "chrome://newtab/"
+  typeof import.meta.env !== "undefined" && import.meta.env.FIREFOX
+    ? "about:blank"
+    : "chrome://newtab/"
 ) as Url;
 
 /** Canonical title for a synthesised New Tab root. */
