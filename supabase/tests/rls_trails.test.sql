@@ -42,25 +42,28 @@ SELECT is(
   'cross-user SELECT on trails is denied'
 );
 
--- Other can't UPDATE owner's trail.
+-- Other can't UPDATE owner's trail. The data-modifying CTE must sit at the
+-- top level of the statement (Postgres rejects it inside a sub-select).
+WITH r AS (
+  UPDATE public.trails
+    SET label = 'PWNED'
+    WHERE id = '88888888-8888-8888-8888-888888888888'::uuid
+    RETURNING 1
+)
 SELECT is(
-  (WITH r AS (
-     UPDATE public.trails
-       SET label = 'PWNED'
-       WHERE id = '88888888-8888-8888-8888-888888888888'::uuid
-       RETURNING 1
-   ) SELECT count(*) FROM r),
+  (SELECT count(*) FROM r),
   0::bigint,
   'cross-user UPDATE on trails updates zero rows'
 );
 
 -- Other can't DELETE owner's trail.
+WITH r AS (
+  DELETE FROM public.trails
+    WHERE id = '88888888-8888-8888-8888-888888888888'::uuid
+    RETURNING 1
+)
 SELECT is(
-  (WITH r AS (
-     DELETE FROM public.trails
-       WHERE id = '88888888-8888-8888-8888-888888888888'::uuid
-       RETURNING 1
-   ) SELECT count(*) FROM r),
+  (SELECT count(*) FROM r),
   0::bigint,
   'cross-user DELETE on trails deletes zero rows'
 );
